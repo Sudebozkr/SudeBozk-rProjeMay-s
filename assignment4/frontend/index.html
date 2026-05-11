@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Görev Yönetim Sistemi</title>
+
+    <style>
+        /* Sayfanın genel renklerini ve yazı karakterini belirledik burada. */
+        :root {
+            --bg: #f4f7fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger: #dc2626;
+            --danger-dark: #b91c1c;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --warning-bg: #fef3c7;
+            --warning-text: #92400e;
+            --info-bg: #dbeafe;
+            --info-text: #1e40af;
+        }
+
+        /* Tüm elementlerde kutu ölçüsünü daha kontrollü hale getirir. */
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Body kısmı sayfanın ana arka planını ve yazı stilini ayarladıik . */
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* Sayfa içeriğini ortalar ve maksimum genişlik verdik . */
+        .container {
+            width: min(1100px, 94%);
+            margin: 40px auto;
+        }
+
+        /* Üst başlık alanının görünümünü düzenler. */
+        .hero {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            border-radius: 22px;
+            padding: 34px;
+            box-shadow: 0 18px 40px rgba(37, 99, 235, 0.22);
+            margin-bottom: 24px;
+        }
+
+        /* Ana başlığın boşluklarını düzenler. */
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: 34px;
+        }
+
+        /* Açıklama yazısının görünümünü düzenler. */
+        .hero p {
+            margin: 0;
+            opacity: 0.92;
+            line-height: 1.6;
+        }
+
+        /* Form, tablo ve bildirim alanları için kart görünümü verir. */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Kart başlıklarını düzenlemeye yarar. */
+        .card h2 {
+            margin: 0 0 18px;
+            font-size: 22px;
+        }
+
+        /* Form elemanlarını yan yana ve düzgün hizalamaya olanak saağlars. */
+        .task-form {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr auto;
+            gap: 14px;
+            align-items: end;
+        }
+
+        /* Form alanlarının etiket ve input düzeniini sağlar. */
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        /* Form etiketlerini daha okunakli yaptık. */
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--muted);
+        }
+
+        /* Input, textarea ve select alanlarının ortak görünümünü belirler. */
+        input, textarea, select {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 13px;
+            font-size: 15px;
+            background: white;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        /* Kullanıcı input alanına tıklayınca odak efekti verir. */
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        /* Açıklama kutusunun yüksekliğini ve yeniden boyutlandırmasını ayarlar. */
+        textarea {
+            min-height: 46px;
+            resize: vertical;
+        }
+
+        /* Butonların ortak görünümünü düzenler. */
+        button {
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+        }
+
+        /* Butona gelince küçük bir hareket efekti verir. */
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Yeni görev ekleme butonunu mavi yapar. */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+        }
+
+        /* Mavi butona hover rengi verir. */
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Silme butonunu kırmızı yapar. */
+        .btn-danger {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        /* Silme butonuna hover rengi verir. */
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Tablo çok genişlerse yatay kaydırma sağlar. */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        /* Görev tablosunun genel görünümünü düzenler. */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 14px;
+        }
+
+        /* Tablo başlığını açık gri yapar. */
+        thead {
+            background: #f9fafb;
+        }
+
+        /* Tablo hücrelerinin boşluk ve çizgilerini ayarlar. */
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        /* Tablo başlık yazılarını düzenler. */
+        th {
+            font-size: 13px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* Satır üzerine gelince arka planı hafif değiştirir. */
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        /* Görev başlığını daha belirgin gösterir. */
+        .task-title {
+            font-weight: bold;
+        }
+
+        /* Açıklama yazısını daha küçük ve gri gösterir. */
+        .task-description {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* Durum etiketlerinin ortak görünümünü belirler. */
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        /* Bekliyor durumunun rengini ayarlar. */
+        .badge-pending {
+            background: var(--warning-bg);
+            color: var(--warning-text);
+        }
+
+        /* Devam ediyor durumunun rengini ayarlar. */
+        .badge-in_progress {
+            background: var(--info-bg);
+            color: var(--info-text);
+        }
+
+        /* Tamamlandı durumunun rengini ayarlar. */
+        .badge-done {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        /* Durum seçme kutusunun maksimum genişliğini sınırlar. */
+        .status-select {
+            max-width: 170px;
+        }
+
+        /* Hiç görev yokken gösterilen boş alan mesajını düzenler. */
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px;
+            border: 1px dashed var(--border);
+            border-radius: 14px;
+            background: #fafafa;
+        }
+
+        /* Bildirim alanının görünümünü düzenler. */
+        #notification-log {
+            min-height: 120px;
+            max-height: 260px;
+            overflow-y: auto;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #0f172a;
+            color: #e5e7eb;
+            line-height: 1.6;
+            white-space: pre-line;
+            font-family: Consolas, monospace;
+        }
+
+        /* Bağlantı durumunu gösteren küçük etiketi düzenler. */
+        .connection-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* Bağlantı noktasının ortak görünümünü ayarlar. */
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #9ca3af;
+        }
+
+        /* Bağlantı açıksa noktayı yeşil yapar. */
+        .dot.connected {
+            background: #22c55e;
+        }
+
+        /* Bağlantı hatalıysa noktayı kırmızı yapar. */
+        .dot.error {
+            background: #ef4444;
+        }
+
+        /* Hata veya bilgi mesajı alanını düzenler. */
+        .message {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* Mobil ekranlarda formu tek sütuna düşürür. */
+        @media (max-width: 760px) {
+            .hero {
+                padding: 24px;
+            }
+
+            .hero h1 {
+                font-size: 26px;
+            }
+
+            .task-form {
+                grid-template-columns: 1fr;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <section class="hero">
+            <h1>Görev Yönetim Sistemi</h1>
+            <p>Bu sayfadan yeni görev oluşturabilir, görevlerin durumunu değiştirebilir ve gerçek zamanlı bildirimleri takip edebilirsin.</p>
+        </section>
+
+        <section class="card">
+            <h2>Yeni Görev Oluştur</h2>
+
+            <form id="task-form" class="task-form">
+                <div class="field">
+                    <label for="title">Görev Başlığı</label>
+                    <input id="title" type="text" placeholder="Örneğin: REST API test et" required>
+                </div>
+
+                <div class="field">
+                    <label for="description">Açıklama</label>
+                    <textarea id="description" placeholder="Görev hakkında kısa açıklama yaz"></textarea>
+                </div>
+
+                <button class="btn-primary" type="submit">Görev Ekle</button>
+            </form>
+
+            <div id="error-message" class="message"></div>
+        </section>
+
+        <section class="card">
+            <h2>Görevler</h2>
+
+            <div id="empty-state" class="empty-state" style="display: none;">
+                Henüz görev yok. Yukarıdaki formdan ilk görevini ekleyebilirsin.
+            </div>
+
+            <div class="table-wrapper">
+                <table id="tasks-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Görev</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="task-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Gerçek Zamanlı Bildirimler</h2>
+
+            <div class="connection-status">
+                <span id="connection-dot" class="dot"></span>
+                <span id="connection-text">WebSocket bağlantısı bekleniyor...</span>
+            </div>
+
+            <div id="notification-log">Bildirimler burada görünecek.</div>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE_URL = "http://localhost:8000"; // REST backend adresini tek bir değişkende tutar.
+        const WS_URL = "ws://localhost:8000/ws/notifications"; // WebSocket bildirim adresini tanımlar.
+
+        const statusLabels = { // Backend'den gelen İngilizce status değerlerini kullanıcı dostu Türkçe metinlere çevirir.
+            pending: "Bekliyor",
+            in_progress: "Devam Ediyor",
+            done: "Tamamlandı"
+        };
+
+        function showError(message) { // Kullanıcıya hata mesajı göstermek için fonksiyon tanımlar.
+            const errorBox = document.getElementById("error-message"); // Hata mesajı kutusunu seçer.
+            errorBox.textContent = message; // Hata mesajını kutunun içine yazar.
+            errorBox.style.display = "block"; // Hata kutusunu görünür yapar.
+        }
+
+        function clearError() { // Önceki hata mesajlarını temizlemek için fonksiyon tanımlar.
+            const errorBox = document.getElementById("error-message"); // Hata mesajı kutusunu seçer.
+            errorBox.textContent = ""; // Hata mesajını temizler.
+            errorBox.style.display = "none"; // Hata kutusunu gizler.
+        }
+
+        function escapeHtml(value) { // Kullanıcıdan gelen metnin HTML olarak çalışmasını engeller.
+            return String(value || "") // Boş değerleri güvenli şekilde boş metne çevirir.
+                .replaceAll("&", "&amp;") // & karakterini güvenli HTML karşılığına çevirir.
+                .replaceAll("<", "&lt;") // < karakterini güvenli HTML karşılığına çevirir.
+                .replaceAll(">", "&gt;") // > karakterini güvenli HTML karşılığına çevirir.
+                .replaceAll('"', "&quot;") // Çift tırnak karakterini güvenli HTML karşılığına çevirir.
+                .replaceAll("'", "&#039;"); // Tek tırnak karakterini güvenli HTML karşılığına çevirir.
+        }
+
+        async function fetchTasks() { // REST API'den görev listesini almak için asenkron fonksiyon tanımlar.
+            try { // Hata yakalamak için try bloğu başlatır.
+                clearError(); // Daha önce gösterilen hata varsa temizler.
+                const response = await fetch(`${API_BASE_URL}/tasks`); // GET /tasks endpoint'ine istek gönderir.
+
+                if (!response.ok) { // Sunucu başarılı cevap vermediyse hata oluşturur.
+                    throw new Error("Görevler alınamadı."); // Kullanıcıya gösterilecek hata mesajını hazırlar.
+                }
+
+                const tasks = await response.json(); // Sunucudan gelen JSON verisini JavaScript dizisine çevirir.
+                renderTasks(tasks); // Görevleri tabloya basar.
+            } catch (error) { // İstek sırasında hata oluşursa çalışır.
+                showError("REST backend çalışmıyor olabilir. Lütfen 8000 portundaki sunucuyu kontrol et."); // Kullanıcıya anlaşılır hata gösterir.
+            }
+        }
+
+        function renderTasks(tasks) { // Görev listesini HTML tablo içinde gösteren fonksiyonu tanımlar.
+            const tableBody = document.getElementById("task-table-body"); // Tablo gövdesini seçer.
+            const table = document.getElementById("tasks-table"); // Tablo elementini seçer.
+            const emptyState = document.getElementById("empty-state"); // Boş liste mesajını seçer.
+
+            tableBody.innerHTML = ""; // Önceki tablo satırlarını temizler.
+
+            if (tasks.length === 0) { // Görev listesi boşsa çalışır.
+                table.style.display = "none"; // Tabloyu gizler.
+                emptyState.style.display = "block"; // Boş liste mesajını gösterir.
+                return; // Fonksiyonu burada bitirir.
+            }
+
+            table.style.display = "table"; // Görev varsa tabloyu görünür yapar.
+            emptyState.style.display = "none"; // Boş liste mesajını gizler.
+
+            tasks.forEach(task => { // Her görev için tablo satırı oluşturur.
+                const row = document.createElement("tr"); // Yeni tablo satırı elementi oluşturur.
+                const safeTitle = escapeHtml(task.title); // Görev başlığını güvenli HTML metnine çevirir.
+                const safeDescription = escapeHtml(task.description || "Açıklama girilmedi."); // Açıklamayı güvenli HTML metnine çevirir.
+
+                row.innerHTML = `
+                    <td>#${task.id}</td>
+                    <td>
+                        <div class="task-title">${safeTitle}</div>
+                        <div class="task-description">${safeDescription}</div>
+                    </td>
+                    <td>
+                        <span class="badge badge-${task.status}">${statusLabels[task.status] || task.status}</span>
+                        <select class="status-select" onchange="updateStatus(${task.id}, this.value)">
+                            <option value="pending" ${task.status === "pending" ? "selected" : ""}>Bekliyor</option>
+                            <option value="in_progress" ${task.status === "in_progress" ? "selected" : ""}>Devam Ediyor</option>
+                            <option value="done" ${task.status === "done" ? "selected" : ""}>Tamamlandı</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="btn-danger" onclick="deleteTask(${task.id})">Sil</button>
+                    </td>
+                `; // Görev bilgilerini satır içine yerleştirir.
+
+                tableBody.appendChild(row); // Hazırlanan satırı tablo gövdesine ekler.
+            });
+        }
+
+        document.getElementById("task-form").addEventListener("submit", async function(event) { // Form gönderildiğinde çalışacak olayı tanımlar.
+            event.preventDefault(); // Sayfanın yenilenmesini engeller.
+            clearError(); // Önceki hata mesajlarını temizler.
+
+            const title = document.getElementById("title").value.trim(); // Başlık alanındaki metni alır ve gereksiz boşlukları siler.
+            const description = document.getElementById("description").value.trim(); // Açıklama alanındaki metni alır ve gereksiz boşlukları siler.
+
+            if (!title) { // Başlık boşsa çalışır.
+                showError("Görev başlığı boş olamaz."); // Kullanıcıya uyarı gösterir.
+                return; // İşlemi durdurur.
+            }
+
+            try { // Sunucu isteğindeki hataları yakalamak için try bloğu başlatır.
+                const response = await fetch(`${API_BASE_URL}/tasks`, { // POST /tasks endpoint'ine yeni görev isteği gönderir.
+                    method: "POST", // HTTP metodunu POST olarak belirler.
+                    headers: { "Content-Type": "application/json" }, // Gönderilen verinin JSON olduğunu belirtir.
+                    body: JSON.stringify({ title, description }) // Form verilerini JSON metnine çevirir.
+                });
+
+                if (!response.ok) { // Sunucu başarılı cevap vermediyse çalışır.
+                    throw new Error("Görev oluşturulamadı."); // Hata oluşturur.
+                }
+
+                document.getElementById("task-form").reset(); // Görev oluşturulduktan sonra formu temizler.
+                fetchTasks(); // Güncel görev listesini tekrar yükler.
+            } catch (error) { // İstek sırasında hata olursa çalışır.
+                showError("Görev eklenemedi. REST backend açık mı kontrol et."); // Kullanıcıya hata mesajı gösterir.
+            }
+        });
+
+        async function updateStatus(taskId, status) { // Görev durumunu değiştiren fonksiyonu tanımlar.
+            try { // Hata yakalamak için try bloğu başlatır.
+                const response = await fetch(`${API_BASE_URL}/tasks/${taskId}`, { // PATCH /tasks/{id} endpoint'ine istek gönderir.
+                    method: "PATCH", // HTTP metodunu PATCH olarak belirler.
+                    headers: { "Content-Type": "application/json" }, // Gönderilen verinin JSON olduğunu belirtir.
+                    body: JSON.stringify({ status }) // Yeni durum değerini JSON olarak gönderir.
+                });
+
+                if (!response.ok) { // Sunucu başarılı cevap vermediyse çalışır.
+                    throw new Error("Durum güncellenemedi."); // Hata oluşturur.
+                }
+
+                fetchTasks(); // Güncel görev listesini tekrar yükler.
+            } catch (error) { // Güncelleme sırasında hata olursa çalışır.
+                showError("Durum güncellenemedi. Lütfen backend bağlantısını kontrol et."); // Kullanıcıya hata mesajı gösterir.
+            }
+        }
+
+        async function deleteTask(taskId) { // Görev silme işlemini yapan fonksiyonu tanımlar.
+            const confirmed = confirm("Bu görevi silmek istediğine emin misin?"); // Kullanıcıdan silme onayı ister.
+
+            if (!confirmed) { // Kullanıcı iptal ederse çalışır.
+                return; // Silme işlemini durdurur.
+            }
+
+            try { // Silme isteğindeki hataları yakalamak için try bloğu başlatır.
+                const response = await fetch(`${API_BASE_URL}/tasks/${taskId}`, { method: "DELETE" }); // DELETE /tasks/{id} endpoint'ine istek gönderir.
+
+                if (!response.ok) { // Sunucu başarılı cevap vermediyse çalışır.
+                    throw new Error("Görev silinemedi."); // Hata oluşturur.
+                }
+
+                fetchTasks(); // Silme işleminden sonra görev listesini tekrar yükler.
+            } catch (error) { // Silme sırasında hata oluşursa çalışır.
+                showError("Görev silinemedi. Lütfen backend bağlantısını kontrol et."); // Kullanıcıya hata mesajı gösterir.
+            }
+        }
+
+        function connectWebSocket() { // WebSocket bağlantısını başlatan fonksiyonu tanımlar.
+            const socket = new WebSocket(WS_URL); // REST backend WebSocket endpoint'ine bağlanır.
+            const dot = document.getElementById("connection-dot"); // Bağlantı noktası elementini seçer.
+            const text = document.getElementById("connection-text"); // Bağlantı metni elementini seçer.
+
+            socket.onopen = function() { // WebSocket bağlantısı açıldığında çalışır.
+                dot.className = "dot connected"; // Bağlantı noktasını yeşil yapar.
+                text.textContent = "WebSocket bağlantısı aktif."; // Kullanıcıya bağlantının açık olduğunu gösterir.
+            };
+
+            socket.onmessage = function(event) { // Sunucudan WebSocket mesajı geldiğinde çalışır.
+                const data = JSON.parse(event.data); // Gelen JSON metnini JavaScript nesnesine çevirir.
+                const log = document.getElementById("notification-log"); // Bildirim log alanını seçer.
+                const eventText = data.event || "task_event"; // Olay adını güvenli şekilde alır.
+                const taskTitle = data.task ? data.task.title : "Bilinmeyen görev"; // Görev başlığını güvenli şekilde alır.
+                const taskId = data.task ? data.task.id : "-"; // Görev id değerini güvenli şekilde alır.
+
+                log.innerText += `\n${eventText}: #${taskId} — ${taskTitle}`; // Bildirim mesajını log alanına ekler.
+                log.scrollTop = log.scrollHeight; // Log alanını otomatik olarak en alta kaydırır.
+            };
+
+            socket.onerror = function() { // WebSocket hata verdiğinde çalışır.
+                dot.className = "dot error"; // Bağlantı noktasını kırmızı yapar.
+                text.textContent = "WebSocket bağlantısında hata var."; // Kullanıcıya hata bilgisini gösterir.
+            };
+
+            socket.onclose = function() { // WebSocket bağlantısı kapandığında çalışır.
+                if (!dot.classList.contains("error")) { // Kapanma hata yüzünden olmadıysa çalışır.
+                    dot.className = "dot"; // Bağlantı noktasını gri yapar.
+                    text.textContent = "WebSocket bağlantısı kapandı."; // Kullanıcıya bağlantının kapandığını gösterir.
+                }
+            };
+        }
+
+        fetchTasks(); // Sayfa açıldığında görev listesini yükler.
+        connectWebSocket(); // Sayfa açıldığında WebSocket bağlantısını başlatır.
+    </script>
+</body>
+</html>
